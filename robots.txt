@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://obsidian-developers.vercel.app/sitemap.xml
+Sitemap: https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/sitemap.xml
