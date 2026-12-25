@@ -1,42 +1,28 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/</loc>
+  </url>
 
   <url>
     <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/about/</loc>
-    <image:image>
-      <image:loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/images/shaurya-mittal-portrait-01.jpg</image:loc>
-    </image:image>
   </url>
 
   <url>
     <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/about/photo-2/</loc>
-    <image:image>
-      <image:loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/images/shaurya-mittal-portrait-02.jpg</image:loc>
-    </image:image>
   </url>
 
   <url>
     <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/about/photo-3/</loc>
-    <image:image>
-      <image:loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/images/shaurya-mittal-portrait-03.jpg</image:loc>
-    </image:image>
   </url>
 
   <url>
     <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/about/photo-4/</loc>
-    <image:image>
-      <image:loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/images/shaurya-mittal-portrait-04.jpg</image:loc>
-    </image:image>
   </url>
 
   <url>
     <loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/about/photo-5/</loc>
-    <image:image>
-      <image:loc>https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/images/shaurya-mittal-portrait-05.jpg</image:loc>
-    </image:image>
   </url>
 
 </urlset>
