@@ -1,17 +1,6 @@
-// Typed client for the optional enquiry server in app.py.
-export interface Enquiry {
-  ref: string;
-  name: string;
-  email: string;
-  brief: string;
-  website?: string; // spam trap, leave empty
-}
+export interface Enquiry { name: string; email: string; message: string }
 
-export async function sendEnquiry(enquiry: Enquiry, endpoint = "/api/enquiry"): Promise<boolean> {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(enquiry),
-  });
-  return response.ok;
+export async function sendEnquiry(e: Enquiry): Promise<boolean> {
+  const r = await fetch("/api/enquiry", { method: "POST", body: JSON.stringify(e) });
+  return r.status === 201;
 }

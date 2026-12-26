@@ -1,0 +1,5 @@
+1. Upload everything inside site/ to the OBSIDIAN-DEVELOPERS-Z repository (include hidden files).
+2. For your logo and name in Google: upload the ROOT-repo files to a repository named shaurya1233.github.io.
+   If it already has an index.html, keep yours and only copy in the two favicons and the <link>, og:site_name and JSON-LD tags.
+3. In Google Search Console, submit sitemap.xml and request indexing.
+Google decides sitelinks and favicons itself; nothing can force them.

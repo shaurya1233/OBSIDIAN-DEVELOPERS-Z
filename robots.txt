@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://shaurya1233.github.io/OBSIDIAN-DEVELOPERS-Z/sitemap.xml

@@ -1,84 +1,41 @@
-"""Optional self-hosted server: serves the site and accepts POST /api/enquiry. Standard library only."""
-import json
-import os
-import re
+"""Local preview server with an enquiry endpoint (GitHub Pages does not run Python)."""
+import json, re, sqlite3
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+import yaml
 
-ROOT = Path(__file__).resolve().parent
-MAX_BODY = 20_000
-LIMITS = {"ref": 64, "name": 120, "email": 254, "brief": 8000}
-EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
-PUBLIC = {".html", ".css", ".js", ".jpg", ".png", ".webp", ".ico", ".xml", ".webmanifest"}
+ROOT = Path(__file__).parent
+PRIVATE = (".db", ".py", ".yaml", ".sql")
 
-
-def store_path():
-    # Kept outside the served folder so enquiries can never be downloaded.
-    return Path(os.environ.get("ENQUIRY_FILE", Path.home() / "obsidian-enquiries.jsonl"))
-
-
-def validate(data):
-    if not isinstance(data, dict):
-        return "Expected a JSON object"
-    if data.get("website"):
-        return "Rejected"
-    for field, limit in LIMITS.items():
-        value = data.get(field)
-        if not isinstance(value, str) or not value.strip() or len(value) > limit:
-            return f"Invalid field: {field}"
-    if not EMAIL.fullmatch(data["email"]):
-        return "Invalid field: email"
-    return None
-
+def validate(d):
+    if not isinstance(d, dict): return False
+    n, e, m = (str(d.get(k, "")).strip() for k in ("name", "email", "message"))
+    return bool(0 < len(n) <= 100 and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", e) and 0 < len(m) <= 4000)
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
-
     def send_head(self):
-        path = unquote(urlsplit(self.path).path)
-        hidden = any(part.startswith(".") for part in path.split("/"))
-        target = Path(self.translate_path(self.path))
-        if target.is_dir():
-            target = target / "index.html"
-        if hidden or target.suffix.lower() not in PUBLIC:
-            self.send_error(404)
-            return None
+        if self.path.split("?")[0].lower().endswith(PRIVATE):
+            self.send_error(404); return None
         return super().send_head()
 
-    def reply(self, status, payload):
-        body = json.dumps(payload).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
     def do_POST(self):
-        if self.path != "/api/enquiry":
-            return self.reply(404, {"ok": False, "error": "Not found"})
-        if self.headers.get_content_type() != "application/json":
-            return self.reply(415, {"ok": False, "error": "Send JSON"})
+        if self.path != "/api/enquiry": return self.send_error(404)
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 10000: raise ValueError
+            d = json.loads(self.rfile.read(size))
         except ValueError:
-            length = 0
-        if not 0 < length <= MAX_BODY:
-            return self.reply(413, {"ok": False, "error": "Body missing or too large"})
-        try:
-            data = json.loads(self.rfile.read(length))
-        except ValueError:
-            return self.reply(400, {"ok": False, "error": "Bad JSON"})
-        error = validate(data)
-        if error:
-            return self.reply(400, {"ok": False, "error": error})
-        with store_path().open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({field: data[field] for field in LIMITS}) + "\n")
-        return self.reply(200, {"ok": True, "ref": data["ref"]})
-
+            return self.send_error(400)
+        if not validate(d): return self.send_error(422)
+        db = sqlite3.connect(self.server.db)
+        with db:
+            db.executescript((ROOT / "query.sql").read_text())
+            db.execute("INSERT INTO enquiries(name,email,message) VALUES(?,?,?)", (d["name"], d["email"], d["message"]))
+        db.close()
+        self.send_response(201); self.end_headers()
 
 if __name__ == "__main__":
-    address = (os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8000")))
-    print(f"Serving on http://{address[0]}:{address[1]}")
-    ThreadingHTTPServer(address, Handler).serve_forever()
+    c = yaml.safe_load((ROOT / "config.yaml").read_text())
+    s = ThreadingHTTPServer((c["host"], c["port"]), lambda *a: Handler(*a, directory=str(ROOT)))
+    s.db = ROOT / c["database"]
+    s.serve_forever()
